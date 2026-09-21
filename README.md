@@ -120,6 +120,7 @@ In datzelfde blok bovenin:
 | `index.html` | De hele site: opmaak, inhoud en de afleveringenlijst |
 | `logo.png` / `logo-light.png` | Het logo, voor lichte en donkere weergave |
 | `mark.png` / `mark-light.png` | Het beeldmerk in de menubalk en footer |
+| `partner-supplychainmeneer.png` / `partner-arvgroup.png` | De logo's in de "Powered by"-balk |
 | `favicon.ico`, `favicon-16.png`, `favicon-32.png` | Icoontje in de browsertab |
 | `apple-touch-icon.png` | Icoon als iemand de site op zijn iPhone-beginscherm zet |
 | `og-image.png` | Voorvertoning bij een gedeelde link op LinkedIn of WhatsApp |

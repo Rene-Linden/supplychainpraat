@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Supply Chain Praat — de podcast over supply chain, van strategie tot praktijk. Met René van der Linden en Bastiaan Broers.">
+<meta name="description" content="Supply Chain Praat — de podcast over supply chain, van strategie tot praktijk. Met René van der Linden en Bastiaan Boers.">
 <link rel="canonical" href="https://supplychainpraat.nl/">
 <meta name="theme-color" content="#003060">
 
@@ -14,7 +14,7 @@
 
 <meta property="og:site_name" content="Supply Chain Praat">
 <meta property="og:title" content="Supply Chain Praat">
-<meta property="og:description" content="De podcast over supply chain, van strategie tot praktijk. Met René van der Linden en Bastiaan Broers.">
+<meta property="og:description" content="De podcast over supply chain, van strategie tot praktijk. Met René van der Linden en Bastiaan Boers.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:url" content="https://supplychainpraat.nl/">
@@ -411,14 +411,22 @@ footer{
   font-family:var(--f-mono); font-size:11px; font-weight:600; letter-spacing:.18em;
   text-transform:uppercase; color:var(--ink-3);
 }
-.powered .partners{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px; }
-.powered a, .powered .naam{
+.powered .partners{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 14px; }
+.powered .naam{
   font-family:var(--f-display); font-weight:700; font-size:15px; letter-spacing:.01em;
   color:var(--brand); text-decoration:none;
 }
-.powered a{ border-bottom:1px solid transparent; }
-.powered a:hover{ border-bottom-color:var(--brand); }
-.powered .sep{ color:var(--line-strong); }
+/* partnerlogo's staan op een witte tegel, zodat ze in beide thema's
+   kloppen en de huisstijl van de partner intact blijft */
+.tegel{
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#FFFFFF; border:1px solid var(--line); border-radius:10px;
+  padding:9px 15px; min-height:58px; text-decoration:none;
+  transition:border-color .15s ease, transform .15s ease;
+}
+a.tegel:hover{ border-color:var(--line-strong); transform:translateY(-1px); }
+.tegel img{ width:auto; display:block; }
+@media (max-width:420px){ .tegel{ padding:8px 12px; min-height:50px; } }
 
 @media (prefers-reduced-motion: reduce){
   *{ animation:none !important; transition:none !important; }
@@ -526,7 +534,7 @@ footer{
       <div class="over-tekst">
         <p class="intro">Supply chain is het vak waarin plannen, inkopen, produceren en leveren samenkomen — en waarin de theorie zelden overleeft wat er maandagochtend op de vloer gebeurt.</p>
         <p>In Supply Chain Praat zitten we elke aflevering aan tafel met iemand die er middenin staat: een supply chain manager, een planner, een inkoper, een consultant of een wetenschapper. Geen buzzwords en geen vendor-praatjes, maar het echte verhaal: wat werkte, wat mislukte, en wat je ervan overhoudt.</p>
-        <p>De afleveringen duren zo'n 35 tot 55 minuten — precies een woon-werkrit, een sessie op de hometrainer, of een middag in het magazijn.</p>
+        <p>De afleveringen duren zo'n 30 tot 40 minuten, precies een woon-werkrit, een sessie op de hometrainer, of een middag in het magazijn.</p>
         <div class="hosts" id="hosts"></div>
       </div>
       <div class="pijlers">
@@ -540,7 +548,7 @@ footer{
         </div>
         <div class="pijler">
           <h4>Altijd concreet</h4>
-          <p>Elke gast neemt één casus mee: het probleem, de aanpak, het resultaat en de scherpe randjes.</p>
+          <p>Elke week staat er één onderwerp centraal: het probleem, de aanpak, het resultaat en de scherpe randjes.</p>
         </div>
       </div>
     </div>
@@ -555,7 +563,7 @@ footer{
   <div class="wrap">
     <div class="sec-head">
       <h2>Aanschuiven als gast</h2>
-      <p>Heb je een casus waar je van geleerd hebt — geslaagd of juist niet? Dan praten we daar graag een uur over door.</p>
+      <p>Heb je ervaring met één van de onderwerpen die wij willen bespreken of heb je een casus waar je van geleerd hebt, geslaagd of juist niet? Dan praten we daar graag met jou over door.</p>
     </div>
     <div class="gast-grid">
       <div class="stappen">
@@ -638,23 +646,33 @@ footer{
 const PODCAST = {
   naam:     "Supply Chain Praat",
   tagline:  "De podcast over supply chain, van strategie tot praktijk.",
-  intro:    "Elke aflevering één gast, één casus en één vraag: wat werkte er nou echt? " +
+  intro:    "Elke aflevering één of twee gasten, één casus en één vraag: wat werkte er nou echt? " +
             "Voor planners, inkopers, logistiek managers en iedereen die de keten draaiend houdt.",
-  email:    "info@supplychainmeneer.nl",   // ← je contactadres
-  ritme:    "Elke twee weken een nieuwe aflevering"
+  email:    "info@supplychainpraat.nl",   // ← je contactadres
+  ritme:    "Elke maand een nieuwe aflevering"
 };
 
 /* --- 1b. De hosts ------------------------------------------------- */
 const HOSTS = [
   { naam: "René van der Linden",  rol: "Host" },
-  { naam: "Bastiaan Broers",      rol: "Host" }
+  { naam: "Bastiaan Boers",       rol: "Host" }
 ];
 
 /* --- 1c. Powered by ----------------------------------------------- */
 /*     url leeg laten = de naam wordt gewoon getoond zonder link.     */
 const PARTNERS = [
-  { naam: "Supply Chain Meneer", url: "" },
-  { naam: "ARV Group",           url: "https://www.arvgroup.com/" }
+  {
+    naam:   "Supply Chain Meneer",
+    url:    "https://www.supplychainmeneer.nl",
+    logo:   "partner-supplychainmeneer.png",
+    hoogte: 46                                  // weergavehoogte in pixels
+  },
+  {
+    naam:   "ARV Group",
+    url:    "https://www.arvgroup.com/",
+    logo:   "partner-arvgroup.png",
+    hoogte: 30
+  }
 ];
 
 /* --- 2. Links naar de platforms ----------------------------------- */
@@ -697,10 +715,11 @@ const AFLEVERINGEN = [
 /*     Alleen zichtbaar zolang er nog geen afleveringen zijn.
        Pas gerust aan naar wat jullie echt gaan opnemen.               */
 const OP_DE_ROL = [
-  "Wat een supply chain manager de hele dag eigenlijk doet",
-  "S&OP: waarom de cyclus wel staat maar de afspraken niet",
-  "Sourcing dichterbij halen — en wat dat écht kost",
-  "Voorraad: buffer uit gewoonte of besluit uit berekening"
+  "Wat ís Supply Chain nou eigenlijk?",
+  "De planning klopt. En toch gaat het mis.",
+  "Wat kost dat nou?",
+  "De fabriek onder druk",
+  "S&OP: vergaderen of écht beslissen?"
 ];
 
 /* ==================================================================
@@ -874,8 +893,8 @@ if (heeftAfleveringen){
   /* ---- aanloopstand: de eerste aflevering moet nog komen ---------- */
   $("#afl-kop").textContent = "Binnenkort te horen";
   $("#afl-intro").textContent =
-    "De eerste aflevering wordt op dit moment voorbereid. Zodra die er is, verschijnt hij hier — " +
-    "en daarna elke twee weken een nieuwe.";
+    "De eerste aflevering wordt op dit moment voorbereid. Zodra die er is, verschijnt hij hier " +
+    "en daarna elke maand een nieuwe.";
   $("#lijst").hidden = true;
   $("#geen-resultaat").hidden = true;
 
@@ -889,7 +908,7 @@ if (heeftAfleveringen){
     "dus hier is het nog even stil."));
   tekst.appendChild(el("p", null,
     "Wil je de eerste aflevering niet missen? Volg de podcast op je eigen platform of laat je " +
-    "mailadres achter — dan krijg je één bericht zodra hij online staat."));
+    "mailadres achter, dan krijg je een bericht zodra hij online staat."));
   const rij = el("div", "btn-row");
   const a1 = el("a", "btn btn-primary", "Hou me op de hoogte"); a1.href = "#luisteren";
   const a2 = el("a", "btn btn-ghost", "Aanschuiven als gast");  a2.href = "#gast";
@@ -991,15 +1010,23 @@ nb.appendChild(el("p", "hint", "Dit opent je eigen mailprogramma — er wordt ni
 const pw = $("#powered");
 pw.appendChild(el("span", "label", "Powered by"));
 const partnerRij = el("div", "partners");
-PARTNERS.forEach((p, i) => {
-  if (i) partnerRij.appendChild(el("span", "sep", "·"));
-  if (p.url){
-    const a = el("a", null, p.naam);
-    a.href = p.url; a.target = "_blank"; a.rel = "noopener";
-    partnerRij.appendChild(a);
+PARTNERS.forEach(p => {
+  let vak;
+  if (p.logo){
+    vak = el(p.url ? "a" : "div", "tegel");
+    const img = document.createElement("img");
+    img.src = p.logo;
+    img.alt = p.naam;
+    img.style.height = (p.hoogte || 34) + "px";
+    vak.appendChild(img);
   } else {
-    partnerRij.appendChild(el("span", "naam", p.naam));
+    vak = el(p.url ? "a" : "span", p.url ? "naam" : "naam", p.naam);
   }
+  if (p.url){
+    vak.href = p.url; vak.target = "_blank"; vak.rel = "noopener";
+    vak.title = p.naam;
+  }
+  partnerRij.appendChild(vak);
 });
 pw.appendChild(partnerRij);
 
