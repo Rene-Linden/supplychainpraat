@@ -361,10 +361,10 @@ section{ padding-block:clamp(44px,6vw,74px); }
 .pijler h4{ font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--brand); }
 .pijler p{ margin-top:6px; font-size:15px; color:var(--ink-2); }
 .hosts{
-  display:flex; flex-wrap:wrap; gap:14px 30px;
+  display:grid; gap:22px 28px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
   margin-top:24px; padding-top:22px; border-top:1px solid var(--line);
 }
-.host{ display:flex; gap:13px; align-items:center; }
+.host{ display:flex; gap:13px; align-items:flex-start; }
 .host-initialen{
   width:46px; height:46px; border-radius:50%; flex:none;
   display:grid; place-items:center; background:var(--brand); color:var(--surface);
@@ -373,7 +373,14 @@ section{ padding-block:clamp(44px,6vw,74px); }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .host-initialen{ color:#06203A; } }
 :root[data-theme="dark"] .host-initialen{ color:#06203A; }
 .host .naam{ font-family:var(--f-display); font-weight:700; font-size:15px; }
-.host .rol{ font-size:14.5px; color:var(--ink-2); margin-top:2px; }
+.host .host-rol{ font-size:14.5px; color:var(--ink-2); margin-top:2px; }
+.host .bio{ font-size:14.5px; color:var(--ink-2); margin-top:8px; line-height:1.55; }
+.host .linkedin{
+  display:inline-flex; align-items:center; gap:6px; margin-top:8px;
+  font-size:14px; font-weight:600; color:var(--brand); text-decoration:none;
+}
+.host .linkedin:hover{ text-decoration:underline; }
+.host .linkedin svg{ width:15px; height:15px; flex:none; fill:currentColor; }
 
 /* ---------------------------------------------------------- */
 /* gast worden                                                 */
@@ -673,9 +680,21 @@ const PODCAST = {
 };
 
 /* --- 1b. De hosts ------------------------------------------------- */
+/*     intro: een paar zinnen over de host (leeg = niet tonen)
+       linkedin: volledige link naar het LinkedIn-profiel (leeg = geen link) */
 const HOSTS = [
-  { naam: "René van der Linden",  rol: "Host" },
-  { naam: "Bastiaan Boers",       rol: "Host" }
+  {
+    naam:     "René van der Linden",
+    rol:      "Host · Supply Chain Meneer",
+    intro:    "Supply chain- en operationsmanager met ervaring in supply chain, logistiek en IT (ERP/WMS). Oprichter van Supply Chain Meneer.",
+    linkedin: "https://www.linkedin.com/in/ren%C3%A9-van-der-linden/"
+  },
+  {
+    naam:     "Bastiaan Boers",
+    rol:      "Host · ARV Group",
+    intro:    "Partner bij ARV Group met ruim 20 jaar ervaring in supply chain en operations. Gedreven door het verbeteren van samenwerking en overtuigd dat SCM staat voor Samenwerking Creëert Mogelijkheden.",
+    linkedin: "https://www.linkedin.com/in/bboers/"
+  }
 ];
 
 /* --- 1c. Powered by ----------------------------------------------- */
@@ -987,7 +1006,15 @@ HOSTS.forEach(h => {
   box.appendChild(el("div", "host-initialen", initialen));
   const txt = el("div");
   txt.appendChild(el("div", "naam", h.naam));
-  txt.appendChild(el("div", "rol", h.rol));
+  txt.appendChild(el("div", "host-rol", h.rol));
+  if (h.intro) txt.appendChild(el("p", "bio", h.intro));
+  if (h.linkedin){
+    const a = el("a", "linkedin");
+    a.href = h.linkedin; a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("aria-label", "LinkedIn-profiel van " + h.naam + " (opent in nieuw venster)");
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn';
+    txt.appendChild(a);
+  }
   box.appendChild(txt);
   hostsBox.appendChild(box);
 });
