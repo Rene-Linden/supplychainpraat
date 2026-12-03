@@ -325,6 +325,20 @@ section{ padding-block:clamp(44px,6vw,74px); }
   border:2px solid var(--line-strong); box-sizing:border-box;
 }
 
+/* introspeler ------------------------------------------------ */
+.introblok{
+  margin-top:22px; padding:18px 20px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:12px;
+}
+.introblok .kop{ display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; margin-bottom:12px; }
+.introblok .titel{ font-family:var(--f-display); font-weight:700; font-size:15px; color:var(--ink); }
+.introblok .duur{
+  font-family:var(--f-mono); font-size:11px; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--ink-3); font-variant-numeric:tabular-nums;
+}
+.introblok audio{ width:100%; display:block; }
+.introblok .sub{ margin-top:10px; font-size:14.5px; color:var(--ink-2); }
+
 /* zoek ------------------------------------------------------- */
 .filterbar{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; align-items:center; }
 .veld{
@@ -649,7 +663,13 @@ const PODCAST = {
   intro:    "Elke aflevering één of twee gasten, één casus en één vraag: wat werkte er nou echt? " +
             "Voor planners, inkopers, logistiek managers en iedereen die de keten draaiend houdt.",
   email:    "info@supplychainpraat.nl",   // ← je contactadres
-  ritme:    "Elke maand een nieuwe aflevering"
+  ritme:    "Elke maand een nieuwe aflevering",
+
+  /* De introductie-opname. Laat introAudio leeg ("") om het
+     luisterblok te verbergen.                                        */
+  introAudio: "audio/introductie.mp3",
+  introDuur:  "2:27",
+  introTekst: "Waar deze podcast over gaat, in tweeënhalve minuut."
 };
 
 /* --- 1b. De hosts ------------------------------------------------- */
@@ -782,6 +802,26 @@ function spelerBlok(afl, hoog){
   return wrap;
 }
 
+function introBlok(){
+  if (!PODCAST.introAudio) return null;
+  const box = el("div", "introblok");
+
+  const kop = el("div", "kop");
+  kop.appendChild(el("span", "titel", "Beluister de introductie"));
+  if (PODCAST.introDuur) kop.appendChild(el("span", "duur", PODCAST.introDuur));
+  box.appendChild(kop);
+
+  const speler = document.createElement("audio");
+  speler.controls = true;
+  speler.preload = "none";            // niet meteen 3,5 MB downloaden
+  speler.src = PODCAST.introAudio;
+  speler.setAttribute("aria-label", "Introductie van " + PODCAST.naam);
+  box.appendChild(speler);
+
+  if (PODCAST.introTekst) box.appendChild(el("p", "sub", PODCAST.introTekst));
+  return box;
+}
+
 function gastBlok(afl){
   if (!afl.gast) return null;
   const g = el("div", "gast");
@@ -821,8 +861,13 @@ const meta = $("#hero-meta");
 
 if (!heeftAfleveringen){
   const knop = $(".hero-cta .btn-primary");
-  knop.textContent = "Hou me op de hoogte";
-  knop.href = "#luisteren";
+  if (PODCAST.introAudio){
+    knop.textContent = "Beluister de introductie";
+    knop.href = "#afleveringen";
+  } else {
+    knop.textContent = "Hou me op de hoogte";
+    knop.href = "#luisteren";
+  }
 }
 
 /* ---- uitgelicht --------------------------------------------------- */
@@ -909,6 +954,8 @@ if (heeftAfleveringen){
   tekst.appendChild(el("p", null,
     "Wil je de eerste aflevering niet missen? Volg de podcast op je eigen platform of laat je " +
     "mailadres achter, dan krijg je een bericht zodra hij online staat."));
+  const intro = introBlok();
+  if (intro) tekst.appendChild(intro);
   const rij = el("div", "btn-row");
   const a1 = el("a", "btn btn-primary", "Hou me op de hoogte"); a1.href = "#luisteren";
   const a2 = el("a", "btn btn-ghost", "Aanschuiven als gast");  a2.href = "#gast";
