@@ -1178,7 +1178,7 @@ const nb = $("#nieuwsbrief-kaart");
 nb.appendChild(el("h3", null, "Stel een vraag"));
 nb.appendChild(el("p", null,
   "Een vraag aan een gast, een onderwerp dat je graag behandeld ziet, of gewoon een " +
-  "opmerking? Stel 'm hier. Vink het vakje aan en je krijgt ook bericht bij elke nieuwe aflevering."));
+  "opmerking? Stel 'm hier. Vink het vakje aan voor de nieuwsbrief bij elke aflevering."));
 
 const aanWie = el("p", "aan-wie");
 aanWie.id = "vraag-aan";
@@ -1207,7 +1207,7 @@ const vink = el("label", "aanvink");
 const vinkje = document.createElement("input");
 vinkje.type = "checkbox"; vinkje.id = "vraag-nieuwsbrief"; vinkje.checked = true;
 vink.appendChild(vinkje);
-vink.appendChild(el("span", null, "Stuur mij ook bericht bij elke nieuwe aflevering"));
+vink.appendChild(el("span", null, "Stuur mij ook de " + PODCAST.naam + " nieuwsbrief"));
 vorm.appendChild(vink);
 
 const verstuur = el("button", "btn btn-primary", "Versturen");
@@ -1239,14 +1239,14 @@ vorm.addEventListener("submit", e => {
 
   const onderwerp = vraagVoor
     ? "Vraag aan " + vraagVoor
-    : (vraag ? "Vraag aan " + PODCAST.naam : "Aanmelding nieuwe afleveringen");
+    : (vraag ? "Vraag aan " + PODCAST.naam : "Aanmelding nieuwsbrief");
 
   const regels = ["Hoi,", ""];
   if (vraag){
     regels.push(vraagVoor ? "Ik heb een vraag voor " + vraagVoor + ":" : "Ik heb een vraag:");
     regels.push("", vraag, "");
   }
-  if (brief) regels.push("Zet me op de lijst voor nieuwe afleveringen.", "");
+  if (brief) regels.push("Stuur mij ook de nieuwsbrief van " + PODCAST.naam + ".", "");
   if (naam)  regels.push("Groet,", naam);
   regels.push("", "Mijn mailadres: " + adres);
 
