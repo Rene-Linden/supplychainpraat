@@ -339,6 +339,46 @@ section{ padding-block:clamp(44px,6vw,74px); }
 .introblok audio{ width:100%; display:block; }
 .introblok .sub{ margin-top:10px; font-size:14.5px; color:var(--ink-2); }
 
+/* gastenblok: laatste & volgende gast ------------------------ */
+.gasten{ display:grid; gap:26px; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start; }
+@media (max-width:820px){ .gasten{ grid-template-columns:1fr; } }
+.gastkaart{ min-width:0; }
+.gastkaart h3{ font-size:clamp(19px,2.6vw,25px); font-weight:700; letter-spacing:-.015em; margin-top:4px; }
+.gastkaart .omschrijving{ margin-top:12px; color:var(--ink-2); font-size:16px; }
+.volgende{
+  border:2px dashed var(--line-strong); border-radius:12px; padding:22px 24px;
+}
+@media (max-width:560px){ .volgende{ padding:18px 16px; } }
+.volgende h3{ color:var(--brand); font-size:19px; }
+.volgende .wanneer{
+  font-family:var(--f-mono); font-size:11.5px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--accent); margin-top:12px;
+}
+.volgende .btn-row{ margin-top:18px; display:flex; flex-wrap:wrap; gap:9px; }
+
+/* vraagformulier --------------------------------------------- */
+/* .kaart form zet al display:flex — hier bewust overschreven zodat de
+   verdeling vastligt in plaats van toevallig goed uit te pakken.           */
+.kaart form.vraagvorm{ margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
+.vraagvorm input.veld{ flex:1 1 190px; min-width:0; }
+.vraagvorm textarea.veld,
+.vraagvorm .aanvink,
+.vraagvorm .aan-wie{ flex:1 1 100%; }
+.vraagvorm textarea.veld{
+  font-family:var(--f-body); font-size:15.5px; line-height:1.55;
+  border-radius:12px; padding:12px 14px; min-height:104px; resize:vertical;
+}
+.vraagvorm .aanvink{
+  display:flex; align-items:flex-start; gap:10px; margin-top:2px;
+  font-family:var(--f-display); font-size:14px; color:var(--ink-2); cursor:pointer;
+}
+.vraagvorm .aanvink input{ margin:3px 0 0; width:16px; height:16px; flex:none; accent-color:var(--brand); }
+.vraagvorm .aan-wie{
+  font-family:var(--f-mono); font-size:11.5px; letter-spacing:.07em; text-transform:uppercase;
+  color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:7px 11px;
+}
+.vraagvorm button{ flex:0 0 auto; align-self:flex-start; }
+
 /* zoek ------------------------------------------------------- */
 .filterbar{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px; align-items:center; }
 .veld{
@@ -517,8 +557,8 @@ a.tegel:hover{ border-color:var(--line-strong); transform:translateY(-1px); }
      ============================================================ -->
 <section id="uitgelicht">
   <div class="wrap">
-    <div class="sec-label">Nieuwste aflevering</div>
-    <div class="featured" id="featured"></div>
+    <div class="sec-label" id="gasten-label">Aan tafel</div>
+    <div class="gasten" id="gasten"></div>
   </div>
 </section>
 
@@ -730,21 +770,19 @@ const LINKS = {
        - voorbeeld: true = tijdelijke voorbeeldaflevering. Haal deze
                   regel weg bij je echte afleveringen.                */
 const AFLEVERINGEN = [
-
-  /* ---- Kopieer dit blok voor elke nieuwe aflevering, nieuwste bovenaan ----
   {
     nummer: 1,
-    titel: "Titel van de aflevering",
-    gast: "Naam van de gast",
-    gastRol: "Functie, organisatie",
-    datum: "2026-10-07",              // jaar-maand-dag
-    duur: "44 min",
-    themas: ["Thema", "Nog een thema"],
-    omschrijving: "Twee of drie zinnen over waar het gesprek over gaat.",
-    spotify: "https://open.spotify.com/episode/XXXXXXXXXXXX"
-  },
-  ------------------------------------------------------------------------ */
-
+    titel: "Wat ís supply chain nou eigenlijk?",
+    gast: "Jack van der Veen",
+    gastRol: "Hoogleraar, Nyenrode Business Universiteit",
+    datum: "2026-12-15",
+    tijd: "10:00",
+    duur: "",                          // TODO: duur aflezen in Spotify, bijv. "38 min"
+    themas: ["Vak & rol", "Ketensamenwerking"],
+    omschrijving: "Iedereen in de keten gebruikt dezelfde woorden en bedoelt er iets anders mee. We beginnen daarom bij het begin: wat is supply chain, waarom lukt samenwerken tussen schakels zo zelden, en wat doet een supply chain manager nou eigenlijk de hele dag?",
+    spotify: "https://open.spotify.com/episode/5EzhjY3kOFEROKmOpJ1V8d",
+    vragenWelkom: false
+  }
 ];
 
 /* --- 3b. Onderwerpen die op de rol staan --------------------------- */
@@ -862,14 +900,37 @@ const hostTekst = hostNamen.length > 1
   ? hostNamen.slice(0, -1).join(", ") + " & " + hostNamen[hostNamen.length - 1]
   : hostNamen[0] || "";
 
-const heeftAfleveringen = AFLEVERINGEN.length > 0;
+/* Een aflevering verschijnt op haar eigen datum, vanaf het tijdstip in `tijd`
+   (standaard 00:00). Alles wat nog moet komen staat zolang in "Volgende gast".
+   Het tijdstip wordt gelezen op de klok van de bezoeker.                     */
+function publicatieMoment(afl){
+  if (!afl || !afl.datum) return null;
+  const tijd = /^\d{1,2}:\d{2}$/.test(afl.tijd || "") ? afl.tijd : "00:00";
+  const moment = new Date(afl.datum + "T" + (tijd.length === 4 ? "0" + tijd : tijd) + ":00");
+  return isNaN(moment) ? null : moment;
+}
+
+function isGepubliceerd(afl){
+  const moment = publicatieMoment(afl);
+  return !!moment && new Date() >= moment;
+}
+const opDatum = (a, b) => new Date(b.datum) - new Date(a.datum);
+
+const GEPUBLICEERD = AFLEVERINGEN.filter(isGepubliceerd).sort(opDatum);
+const GEPLAND      = AFLEVERINGEN.filter(a => !isGepubliceerd(a)).sort((a, b) => -opDatum(a, b));
+
+const heeftAfleveringen = GEPUBLICEERD.length > 0;
+const laatsteGast  = GEPUBLICEERD[0] || null;
+const volgendeGast = GEPLAND[0] || null;
 
 $("#hero-lead").textContent = PODCAST.intro;
 const meta = $("#hero-meta");
 [
   PODCAST.ritme,
   "Met " + hostTekst,
-  heeftAfleveringen ? AFLEVERINGEN.length + " afleveringen" : "Eerste aflevering binnenkort"
+  heeftAfleveringen
+    ? GEPUBLICEERD.length + (GEPUBLICEERD.length === 1 ? " aflevering" : " afleveringen")
+    : "Eerste aflevering binnenkort"
 ].forEach((t, i) => {
   if (i) meta.appendChild(el("span", null, "·"));
   meta.appendChild(el("span", null, t));
@@ -879,32 +940,87 @@ if (!heeftAfleveringen){
   const knop = $(".hero-cta .btn-primary");
   if (PODCAST.introAudio){
     knop.textContent = "Beluister de introductie";
-    knop.href = "#afleveringen";
+    knop.href = "#over";
   } else {
     knop.textContent = "Hou me op de hoogte";
     knop.href = "#luisteren";
   }
 }
 
-/* ---- uitgelicht --------------------------------------------------- */
-const nieuwste = AFLEVERINGEN[0];
-if (!nieuwste){
+/* ---- gastenblok: laatste & volgende gast --------------------------- */
+function vraagKnop(gastNaam, label){
+  const k = el("button", "btn btn-ghost", label || "Vraag stellen");
+  k.type = "button";
+  k.addEventListener("click", () => openVraag(gastNaam));
+  return k;
+}
+
+function laatsteGastKaart(afl){
+  const box = el("div", "gastkaart");
+  box.appendChild(el("div", "sec-label", "Laatste gast"));
+
+  const top = el("div", "afl-top");
+  top.appendChild(el("span", "afl-nr", "Afl. " + String(afl.nummer).padStart(2, "0")));
+  top.appendChild(el("span", null, datumNL(afl.datum)));
+  if (afl.duur) top.appendChild(el("span", null, afl.duur));
+  box.appendChild(top);
+
+  box.appendChild(el("h3", null, afl.titel));
+  const g = gastBlok(afl);
+  if (g){ g.style.marginTop = "12px"; box.appendChild(g); }
+  box.appendChild(el("p", "omschrijving", afl.omschrijving));
+  box.appendChild(chips(afl, false));
+  box.appendChild(spelerBlok(afl, true));
+  return box;
+}
+
+function volgendeGastKaart(afl){
+  const box = el("div", "gastkaart volgende");
+  box.appendChild(el("div", "sec-label", "Volgende gast"));
+
+  if (!afl){
+    box.appendChild(el("h3", null, "Wordt binnenkort bekendgemaakt"));
+    box.appendChild(el("p", "omschrijving",
+      "We zijn in gesprek over de volgende aflevering. Heb je een onderwerp dat je graag " +
+      "behandeld ziet, of ken je iemand die erover moet praten? Laat het weten."));
+    const rij = el("div", "btn-row");
+    rij.appendChild(vraagKnop("", "Draag een onderwerp aan"));
+    const a = el("a", "btn btn-ghost", "Aanschuiven als gast"); a.href = "#gast";
+    rij.appendChild(a);
+    box.appendChild(rij);
+    return box;
+  }
+
+  box.appendChild(el("h3", null, afl.titel || "Volgende aflevering"));
+  const g = gastBlok(afl);
+  if (g){ g.style.marginTop = "12px"; box.appendChild(g); }
+  if (afl.omschrijving) box.appendChild(el("p", "omschrijving", afl.omschrijving));
+  if (afl.themas && afl.themas.length) box.appendChild(chips(afl, false));
+  if (afl.datum){
+    const wanneer = "Verschijnt " + datumNL(afl.datum) +
+      (afl.tijd ? " om " + afl.tijd : "");
+    box.appendChild(el("p", "wanneer", wanneer));
+  }
+
+  /* Vragen kunnen alleen naar een gast die nog niet is opgenomen.
+     Zet vragenWelkom: false zodra het gesprek achter de rug is.           */
+  if (afl.vragenWelkom !== false){
+    const rij = el("div", "btn-row");
+    rij.appendChild(vraagKnop(afl.gast || "",
+      afl.gast ? "Stel een vraag aan " + afl.gast.split(" ")[0] : "Vraag stellen"));
+    box.appendChild(rij);
+  }
+  return box;
+}
+
+const gastenVak = $("#gasten");
+if (!laatsteGast && !volgendeGast){
   $("#uitgelicht").hidden = true;
 } else {
-  const f = $("#featured");
-  const tekst = el("div");
-  const top = el("div", "afl-top");
-  top.appendChild(el("span", "afl-nr", "Afl. " + String(nieuwste.nummer).padStart(2, "0")));
-  top.appendChild(el("span", null, datumNL(nieuwste.datum)));
-  if (nieuwste.duur) top.appendChild(el("span", null, nieuwste.duur));
-  tekst.appendChild(top);
-  tekst.appendChild(el("h3", null, nieuwste.titel));
-  const g = gastBlok(nieuwste);
-  if (g){ g.style.marginTop = "14px"; tekst.appendChild(g); }
-  tekst.appendChild(el("p", "omschrijving", nieuwste.omschrijving));
-  tekst.appendChild(chips(nieuwste, false));
-  f.appendChild(tekst);
-  f.appendChild(spelerBlok(nieuwste, true));
+  if (laatsteGast) gastenVak.appendChild(laatsteGastKaart(laatsteGast));
+  gastenVak.appendChild(volgendeGastKaart(volgendeGast));
+  if (!laatsteGast) gastenVak.style.gridTemplateColumns = "minmax(0,1fr)";
+  $("#gasten-label").hidden = true;
 }
 
 /* ---- afleveringenlijst -------------------------------------------- */
@@ -913,7 +1029,7 @@ const lijst = $("#lijst");
 function render(filter){
   lijst.textContent = "";
   const q = (filter || "").trim().toLowerCase();
-  const tonen = AFLEVERINGEN.filter(a => {
+  const tonen = GEPUBLICEERD.filter(a => {
     if (!q) return true;
     return [a.titel, a.gast, a.gastRol, a.omschrijving, (a.themas || []).join(" ")]
       .join(" ").toLowerCase().includes(q);
@@ -922,7 +1038,7 @@ function render(filter){
   $("#geen-resultaat").hidden = tonen.length > 0;
 
   tonen.forEach((afl, i) => {
-    const wrap = el("article", "afl" + (afl === AFLEVERINGEN[0] ? " is-nieuw" : ""));
+    const wrap = el("article", "afl" + (afl === laatsteGast ? " is-nieuw" : ""));
     const card = el("div", "afl-card");
 
     const top = el("div", "afl-top");
@@ -943,10 +1059,11 @@ function render(filter){
   });
 }
 if (heeftAfleveringen){
+  $("#afl-kop").textContent = "Alle afleveringen";
   $("#afl-intro").textContent =
-    "Alle afleveringen op een rij, de nieuwste bovenaan. Elke stop op de route is één gesprek.";
+    "Alle gesprekken op een rij, de nieuwste bovenaan. Elke stop op de route is één aflevering.";
   render("");
-  if (AFLEVERINGEN.length > 5){
+  if (GEPUBLICEERD.length > 5){
     $("#filterbar").hidden = false;
     $("#zoek").addEventListener("input", e => render(e.target.value));
   }
@@ -970,8 +1087,6 @@ if (heeftAfleveringen){
   tekst.appendChild(el("p", null,
     "Wil je de eerste aflevering niet missen? Volg de podcast op je eigen platform of laat je " +
     "mailadres achter, dan krijg je een bericht zodra hij online staat."));
-  const intro = introBlok();
-  if (intro) tekst.appendChild(intro);
   const rij = el("div", "btn-row");
   const a1 = el("a", "btn btn-primary", "Hou me op de hoogte"); a1.href = "#luisteren";
   const a2 = el("a", "btn btn-ghost", "Aanschuiven als gast");  a2.href = "#gast";
@@ -992,6 +1107,11 @@ if (heeftAfleveringen){
   launchBox.hidden = false;
   launchBox.appendChild(panel);
 }
+
+/* ---- introductie: vast in "Over de podcast", boven de hosts --------- */
+/*     Staat los van de aanloopstand, dus blijft ook na aflevering 1.    */
+const introOver = introBlok();
+if (introOver) $("#hosts").before(introOver);
 
 /* ---- hosts -------------------------------------------------------- */
 const hostsBox = $("#hosts");
@@ -1053,28 +1173,91 @@ $("#platform-hint").textContent = ontbrekend
   ? "Nog " + ontbrekend + " link(s) in te vullen bij LINKS bovenin het bestand."
   : "";
 
-/* ---- nieuwsbrief ----------------------------------------------------- */
+/* ---- vraag stellen & op de hoogte blijven ---------------------------- */
 const nb = $("#nieuwsbrief-kaart");
-nb.appendChild(el("h3", null, "Bericht bij elke nieuwe aflevering"));
+nb.appendChild(el("h3", null, "Stel een vraag"));
 nb.appendChild(el("p", null,
-  "Eén korte mail per aflevering: waar het over gaat, wie er aanschuift en de link. Verder niets."));
-const form = document.createElement("form");
-const input = document.createElement("input");
-input.className = "veld"; input.type = "email"; input.id = "nb-mail";
-input.placeholder = "jouw@mailadres.nl"; input.required = true;
-input.setAttribute("aria-label", "Je e-mailadres");
-const knop = el("button", "btn btn-primary", "Hou me op de hoogte");
-knop.type = "submit";
-form.appendChild(input); form.appendChild(knop);
-form.addEventListener("submit", e => {
+  "Een vraag aan een gast, een onderwerp dat je graag behandeld ziet, of gewoon een " +
+  "opmerking? Stel 'm hier. Vink het vakje aan en je krijgt ook bericht bij elke nieuwe aflevering."));
+
+const aanWie = el("p", "aan-wie");
+aanWie.id = "vraag-aan";
+aanWie.hidden = true;
+
+const vorm = document.createElement("form");
+vorm.className = "vraagvorm";
+vorm.id = "vraagvorm";
+vorm.appendChild(aanWie);
+
+function veld(tag, opties){
+  const v = document.createElement(tag);
+  v.className = "veld";
+  Object.keys(opties).forEach(k => {
+    if (k === "aria") v.setAttribute("aria-label", opties[k]); else v[k] = opties[k];
+  });
+  return v;
+}
+
+const vNaam  = veld("input", { type:"text",  id:"vraag-naam",  placeholder:"Je naam",            aria:"Je naam" });
+const vMail  = veld("input", { type:"email", id:"vraag-mail",  placeholder:"jouw@mailadres.nl",  aria:"Je e-mailadres", required:true });
+const vTekst = veld("textarea", { id:"vraag-tekst", placeholder:"Je vraag of opmerking…",        aria:"Je vraag" });
+vorm.appendChild(vNaam); vorm.appendChild(vMail); vorm.appendChild(vTekst);
+
+const vink = el("label", "aanvink");
+const vinkje = document.createElement("input");
+vinkje.type = "checkbox"; vinkje.id = "vraag-nieuwsbrief"; vinkje.checked = true;
+vink.appendChild(vinkje);
+vink.appendChild(el("span", null, "Stuur mij ook bericht bij elke nieuwe aflevering"));
+vorm.appendChild(vink);
+
+const verstuur = el("button", "btn btn-primary", "Versturen");
+verstuur.type = "submit";
+vorm.appendChild(verstuur);
+
+let vraagVoor = "";
+
+function openVraag(gastNaam){
+  vraagVoor = gastNaam || "";
+  if (vraagVoor){
+    aanWie.textContent = "Je vraag gaat naar " + vraagVoor;
+    aanWie.hidden = false;
+  } else {
+    aanWie.hidden = true;
+  }
+  /* Staat de hash al op #luisteren, dan scrolt de browser niet opnieuw. */
+  if (location.hash === "#luisteren") $("#luisteren").scrollIntoView({ behavior: "smooth" });
+  else location.hash = "#luisteren";
+  setTimeout(() => vTekst.focus({ preventScroll: true }), 350);
+}
+
+vorm.addEventListener("submit", e => {
   e.preventDefault();
-  const adres = input.value.trim();
+  const naam   = vNaam.value.trim();
+  const adres  = vMail.value.trim();
+  const vraag  = vTekst.value.trim();
+  const brief  = vinkje.checked;
+
+  const onderwerp = vraagVoor
+    ? "Vraag aan " + vraagVoor
+    : (vraag ? "Vraag aan " + PODCAST.naam : "Aanmelding nieuwe afleveringen");
+
+  const regels = ["Hoi,", ""];
+  if (vraag){
+    regels.push(vraagVoor ? "Ik heb een vraag voor " + vraagVoor + ":" : "Ik heb een vraag:");
+    regels.push("", vraag, "");
+  }
+  if (brief) regels.push("Zet me op de lijst voor nieuwe afleveringen.", "");
+  if (naam)  regels.push("Groet,", naam);
+  regels.push("", "Mijn mailadres: " + adres);
+
   window.location.href = "mailto:" + PODCAST.email +
-    "?subject=" + encodeURIComponent("Aanmelding nieuwe afleveringen") +
-    "&body=" + encodeURIComponent("Hoi,\n\nZet me op de lijst voor nieuwe afleveringen.\n\nMijn adres: " + adres + "\n");
+    "?subject=" + encodeURIComponent(onderwerp) +
+    "&body="    + encodeURIComponent(regels.join("\n"));
 });
-nb.appendChild(form);
-nb.appendChild(el("p", "hint", "Dit opent je eigen mailprogramma — er wordt niets opgeslagen op deze site."));
+
+nb.appendChild(vorm);
+nb.appendChild(el("p", "hint",
+  "Dit opent je eigen mailprogramma — er wordt niets opgeslagen op deze site."));
 
 /* ---- powered by --------------------------------------------------------- */
 const pw = $("#powered");

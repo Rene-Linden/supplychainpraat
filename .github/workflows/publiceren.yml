@@ -1,0 +1,22 @@
+name: Publicatie verversen
+
+on:
+  schedule:
+    # 15 december 09:05 UTC = 15 december 10:05 Nederlandse tijd (wintertijd, UTC+1)
+    - cron: "5 9 15 12 *"
+  workflow_dispatch:        # knop om 'm handmatig te starten
+
+permissions:
+  contents: write
+
+jobs:
+  verversen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lege commit zodat GitHub Pages opnieuw bouwt
+        run: |
+          git config user.name  "Supply Chain Praat"
+          git config user.email "actions@github.com"
+          git commit --allow-empty -m "Publicatie verversen"
+          git push
